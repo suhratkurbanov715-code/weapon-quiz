@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Какое оружие тебе подходит? ⚔️ Тест из 10 вопросов</title>
+  <meta name="description" content="Ответь на 10 вопросов о своём стиле боя и узнай своё оружие: меч, катана, коса, пистолет, автомат или снайперская винтовка.">
+  <meta property="og:title" content="Какое оружие тебе подходит? ⚔️">
+  <meta property="og:description" content="10 вопросов — и кузнец подберёт оружие под твой характер.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#171221">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="rotate-hint" role="alert" aria-hidden="true"><div class="phone"></div><p>Переверни телефон вертикально</p></div>
+
+  <header class="topbar">
+    <div class="logo">⚔️ <span>Оружейная</span></div>
+    <div class="topbar-note">10 вопросов · 2 минуты</div>
+  </header>
+
+  <main id="stage">
+    <!-- СТАРТ -->
+    <section id="screen-start" class="screen is-active">
+      <div class="hero-shapes" aria-hidden="true">
+        <span class="shape shape-ring"></span><span class="shape shape-diamond"></span>
+        <span class="shape shape-tri"></span><span class="shape shape-cross"></span>
+        <span class="shape shape-dot"></span><span class="shape shape-bar"></span>
+        <span class="hero-swords">⚔️</span>
+      </div>
+      <p class="kicker">Кузнец уже разогрел горн 🔥</p>
+      <h1>Какое оружие<br><span>тебе подходит?</span></h1>
+      <p class="lead">Коса, меч, катана… или пистолет, автомат и снайперка? От фэнтези до современного боя — ответь на 10 вопросов и узнай, чем тебе удобнее всего сражаться.</p>
+
+      <div class="hero-photos" aria-hidden="true">
+        <figure class="polaroid p1"><img src="img/sword.jpg" alt="" onerror="this.parentElement.remove()"><figcaption>Меч</figcaption></figure>
+        <figure class="polaroid p2"><img src="img/katana.jpg" alt="" onerror="this.parentElement.remove()"><figcaption>Катана</figcaption></figure>
+        <figure class="polaroid p3"><img src="img/sniper.jpg" alt="" onerror="this.parentElement.remove()"><figcaption>Снайперка</figcaption></figure>
+      </div>
+
+      <label class="name-field">
+        <span>Твоё имя (для результата)</span>
+        <input id="player-name" type="text" maxlength="20" placeholder="Введи своё имя" autocomplete="name">
+      </label>
+
+      <button id="btn-start" class="btn btn-gold" type="button">Подобрать моё оружие 🔥</button>
+      <p class="meta">Бесплатно · без регистрации · честно по твоим ответам</p>
+
+      <div class="steps">
+        <div><b>1</b><h2>Отвечай честно</h2><p>10 вопросов о стиле и характере. Подходит больше одного варианта? Отметь несколько.</p></div>
+        <div><b>2</b><h2>Мы считаем очки</h2><p>Каждый ответ добавляет баллы разным видам оружия.</p></div>
+        <div><b>3</b><h2>Получай своё</h2><p>Главное оружие, запасное и процент совпадения.</p></div>
+      </div>
+
+      <h2 class="section-title">Что может выпасть?</h2>
+      <div id="weapon-grid" class="weapon-grid"></div>
+    </section>
+
+    <!-- ВОПРОСЫ -->
+    <section id="screen-quiz" class="screen" aria-live="polite">
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="q-counter">Вопрос 1 из 10</span><span id="q-percent">0%</span></div>
+        <div class="progress"><div id="progress-bar"></div></div>
+      </div>
+      <div id="quiz-card" class="quiz-card">
+        <p id="q-tag" class="q-tag">Вопрос 1</p>
+        <h2 id="q-text"></h2>
+        <p id="q-hint" class="multi-hint">☑️ Можно выбрать <b>несколько вариантов</b> — все, которые про тебя. Потом нажми «Дальше».</p>
+        <div id="q-options" class="options"></div>
+        <div class="quiz-foot">
+          <span id="q-selected" class="q-selected">Ничего не выбрано</span>
+          <button id="btn-next" class="btn btn-next" type="button">Дальше →</button>
+        </div>
+      </div>
+      <button id="btn-back" class="btn btn-ghost" type="button">← Назад</button>
+    </section>
+
+    <!-- КОВКА -->
+    <section id="screen-forge" class="screen forge-screen">
+      <div class="forge-rings" aria-hidden="true"><span class="ring ring-outer"></span><span class="ring ring-mid"></span><span class="ring ring-diamond"></span><div class="forge-icon">⚒️</div></div>
+      <h2 id="forge-title">Куём твоё оружие…</h2>
+      <p id="forge-text">Горн горячий, металл звенит. Сейчас посмотрим, что ты заслужил.</p>
+      <div class="forge-bar"><div></div></div>
+    </section>
+
+    <!-- РЕЗУЛЬТАТ -->
+    <section id="screen-result" class="screen">
+      <p class="kicker" id="result-kicker">Твоё оружие готово</p>
+      <div class="result-card">
+        <span class="corner corner-tl" aria-hidden="true"></span><span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="corner corner-bl" aria-hidden="true"></span><span class="corner corner-br" aria-hidden="true"></span>
+        <div id="result-emblem" class="emblem">⚔️</div>
+        <p id="result-for" class="result-for"></p>
+        <h2 id="result-name"></h2>
+        <div class="match"><b id="result-match">0%</b><span>совпадение с твоим стилем</span></div>
+        <p id="result-desc" class="lead"></p>
+        <div class="traits">
+          <div><h3>Сильные стороны</h3><ul id="result-strengths"></ul></div>
+          <div><h3>Слабая сторона</h3><p id="result-weakness"></p></div>
+        </div>
+        <div class="secondary">
+          <span>Запасное оружие</span>
+          <b id="result-secondary"></b>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="btn-share" class="btn btn-gold" type="button">Поделиться результатом 📤</button>
+        <button id="btn-retry" class="btn btn-ghost" type="button">Пройти ещё раз ↻</button>
+      </div>
+      <p id="share-status" class="share-status" role="status"></p>
+      <p class="all-results-link"><a href="/moi-rezultaty">📊 Посмотреть все результаты →</a></p>
+      <h2 class="section-title">Все виды оружия</h2>
+      <div id="weapon-grid-2" class="weapon-grid"></div>
+    </section>
+  </main>
+
+  <footer><a href="/moi-rezultaty">📊 Все результаты</a> · Сделано для веселья. Настоящие сражения оставь играм и книгам. ⚔️</footer>
+  <script src="weapons-data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

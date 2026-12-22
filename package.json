@@ -1,0 +1,13 @@
+{
+  "name": "weapon-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Тест «Какое оружие тебе подходит?» с сохранением результатов",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

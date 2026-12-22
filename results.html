@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Все результаты — Какое оружие тебе подходит?</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .wrap{max-width:760px;margin:0 auto;padding:26px 18px 40px;position:relative;z-index:1}
+    h1.r-title{font-size:clamp(28px,7vw,42px);text-align:center;margin:6px 0 6px;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+    h1.r-title span{color:var(--gold)}
+    .r-sub{text-align:center;font-weight:800;opacity:.8;margin:0 0 22px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+    .stat{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:16px 10px;text-align:center}
+    .stat b{display:block;font-size:26px;color:var(--gold)}
+    .stat span{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+    .entry{display:flex;gap:14px;align-items:center;background:var(--card);color:var(--ink);border-radius:8px 20px 8px 20px;padding:12px 16px 12px 12px;margin-bottom:12px;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+    .entry:nth-child(even){border-radius:20px 8px 20px 8px}
+    .entry img{width:74px;height:62px;object-fit:cover;border-radius:10px;flex:0 0 74px;background:#2b2135}
+    .entry .e-icon{width:74px;height:62px;flex:0 0 74px;display:flex;align-items:center;justify-content:center;font-size:34px;background:#2b2135;border-radius:10px}
+    .entry h3{margin:0;font-size:18px}
+    .entry .e-meta{font-size:13px;font-weight:800;color:var(--muted);margin-top:3px;line-height:1.45}
+    .entry .e-match{margin-left:auto;text-align:center;flex:0 0 auto}
+    .entry .e-match b{display:block;font-size:26px;color:var(--gold2)}
+    .entry .e-match span{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase}
+    .empty,.err{text-align:center;background:rgba(255,255,255,.09);border:2px dashed rgba(255,255,255,.3);border-radius:18px;padding:34px 20px;font-weight:800;line-height:1.5}
+    .err{color:#ffb3a3}
+    .r-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+    .r-actions .btn{width:auto;margin:0;padding:13px 24px;font-size:16px}
+    @media (max-width:520px){.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:20px}.entry img,.entry .e-icon{width:58px;height:52px;flex-basis:58px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <p class="kicker">📊 Твоя личная страница</p>
+    <h1 class="r-title">Все результаты <span>прохождения</span></h1>
+    <p class="r-sub">Каждый, кто прошёл тест на этом сервере, появляется здесь автоматически.</p>
+
+    <div class="stats">
+      <div class="stat"><b id="st-total">—</b><span>прошли тест</span></div>
+      <div class="stat"><b id="st-top">—</b><span>чаще всего выпадает</span></div>
+      <div class="stat"><b id="st-avg">—</b><span>среднее совпадение</span></div>
+    </div>
+
+    <div class="r-actions">
+      <button class="btn btn-gold" id="btn-refresh" type="button">Обновить список ↻</button>
+      <a class="btn btn-ghost" href="/">← Пройти тест</a>
+    </div>
+
+    <div id="list"><div class="empty">Загружаю результаты…</div></div>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmtDate = iso => {
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleString('ru-RU', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    };
+    async function load() {
+      const list = $('list');
+      try {
+        const res = await fetch('/api/results', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const all = await res.json();
+
+        $('st-total').textContent = all.length;
+        if (!all.length) {
+          $('st-top').textContent = '—'; $('st-avg').textContent = '—';
+          list.innerHTML = '<div class="empty">Пока никто не прошёл тест.<br>Отправь друзьям ссылку на тест — их результаты появятся здесь. ⚔️</div>';
+          return;
+        }
+        const counts = {};
+        let sum = 0;
+        all.forEach(r => { counts[r.weapon] = (counts[r.weapon] || 0) + 1; sum += r.match || 0; });
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+        $('st-top').textContent = top;
+        $('st-avg').textContent = Math.round(sum / all.length) + '%';
+
+        list.innerHTML = all.map((r, i) => `
+          <div class="entry">
+            ${r.weaponKey ? `<img src="img/${esc(r.weaponKey)}.jpg" alt="" onerror="this.onerror=null;this.src='img/${esc(r.weaponKey)}.png';this.onerror=()=>this.replaceWith(Object.assign(document.createElement('div'),{className:'e-icon',textContent:'${esc(r.icon||'⚔️')}'}))">` : `<div class="e-icon">${esc(r.icon || '⚔️')}</div>`}
+            <div>
+              <h3>${esc(r.icon || '')} ${esc(r.weapon)}</h3>
+              <div class="e-meta"><b>${esc(r.name)}</b> · ${fmtDate(r.at)}${r.secondary ? '<br>Запасное: ' + esc(r.secondary) : ''}</div>
+            </div>
+            <div class="e-match"><b>${esc(r.match)}%</b><span>совпадение</span></div>
+          </div>`).join('');
+      } catch (e) {
+        list.innerHTML = '<div class="err">Не удалось загрузить результаты. Сервер запущен? Открой сайт с адреса http://127.0.0.1:8001</div>';
+        $('st-total').textContent = '—'; $('st-top').textContent = '—'; $('st-avg').textContent = '—';
+      }
+    }
+    $('btn-refresh').addEventListener('click', load);
+    load();
+  </script>
+</body>
+</html>
